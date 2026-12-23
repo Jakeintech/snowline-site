@@ -27,7 +27,7 @@ PT = ""  # provider token, one line: PT = "123456"
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://jakeintech.github.io/snowline-site/"
 UPDATED = "2026-12-23"  # home page and guides
-UNCHANGED = "2026-12-11"  # press, support, legal and the other languages
+UNCHANGED = "2026-12-11"  # press, support and legal
 
 SNOWLINE = "6834599728"
 CHAIRLINE = "6840454168"
@@ -210,7 +210,7 @@ def how_snowline() -> None:
 {img("sl-", "features-junction", "A busy corner of a Snowline resort: green runs crossing a forest, skiers on the snow, a gondola and chairlifts climbing beside a blue trail.", "A resort mid-morning. The bar at the top counts skiers, how happy they are, open lifts and snow cover.", lazy=False)}
 <h2>1. Draw a trail with one finger</h2>
 <p>Pick the trail tool and drag downhill across the mountain. The card at the top shows the grade, length, drop and steepest pitch while you draw. The ground decides how hard a trail is: cut across a steep face and it becomes a gentler run, drop down the fall line and it gets harder. Grades are marked by shape as well as colour, so they read without colour vision.</p>
-{img("sl-", "drawing-twinSaddle", "Drawing an expert trail: a dark line down a rocky slope, with a card reading Expert, 454 metres, 174 metre drop, mostly 28 degrees, and a warning that a cliff beside the line rates it harder.", "The card warns when a cliff beside the line makes it rate harder.")}
+{img("sl-", "drawing-twinSaddle", "Drawing an expert trail: a dark line down a rocky slope, with a card reading Expert, 454 meters, 174 meter drop, mostly 28 degrees, and a warning that a cliff beside the line rates it harder.", "The card warns when a cliff beside the line makes it rate harder.")}
 <h2>2. Run the lifts, and fix the lines</h2>
 <p>Choose the lift tool and a kind of lift, then draw it between two points; lifts always run uphill. Lines grow from real demand and real capacity. Tap a lift to see how many skiers arrive each hour, how many it can carry, and an idea for what would help.</p>
 {img("sl-", "queue", "A crowd of skiers at the bottom of a surface lift called Bunny Tow, with a panel showing a 37 minute queue, 26 skiers arriving an hour against a capacity of 25.", "26 skiers an hour arriving, 25 an hour carried: the line only grows.")}
@@ -324,7 +324,7 @@ def builder() -> None:
 def realistic() -> None:
     body = f"""<h1>Is there a realistic ski resort game for iPhone and iPad?</h1>
 <p class="updated">Slopes, lift lines, wind and snow, compared with the real thing</p>
-<p class="lede">It depends on what you want to be real. Snowline: Ski Resort Builder, a game for iPhone and iPad, looks like an illustration, not a photo. But its slopes, lift lines, wind and snow follow rules a skier will recognize. Here they are, next to how a real mountain works, along with what the game leaves out.</p>
+<p class="lede">Yes, if you mean how the mountain behaves. Snowline: Ski Resort Builder, a game for iPhone and iPad, is drawn like an illustration, but its slopes, lift lines, wind and snow follow rules a skier will recognize. Here they are, next to how a real mountain works, along with what the game leaves out.</p>
 <h2>How steep is a blue run?</h2>
 <p>Ski areas talk about slope in percent: how many feet you drop for every 100 feet forward. As a rough guide in North America, greens are under 25 percent, blues run from 25 to 40, and blacks are steeper than 40. Each resort rates its runs against its own mountain, so a blue at one can feel like a black at another.</p>
 <p>Snowline uses degrees, and its limits land in the same place:</p>
@@ -337,7 +337,7 @@ def realistic() -> None:
 <tr><td data-label="Trail">Double black diamond</td><td data-label="In Snowline">Over 30 degrees</td><td data-label="As a percent grade">Over about 58%</td></tr>
 </tbody></table></div>
 <p>The rating comes from how steep the run stays, not from its one steepest spot. A much steeper pitch, a cliff right beside it or tight hairpins can push it up a grade, and so can threading it through the trees. You can also make a steep face easier the way trail builders do: cut across it instead of straight down.</p>
-{img("sl-", "drawing-twinSaddle", "Drawing an expert trail in Snowline: a dark line down a rocky slope, with a card reading Expert, 454 metres, 174 metre drop, mostly 28 degrees, and a warning that a cliff beside the line rates it harder.", "Mostly 28 degrees would be a black diamond. The cliff beside it makes this one harder.", lazy=False)}
+{img("sl-", "drawing-twinSaddle", "Drawing an expert trail in Snowline: a dark line down a rocky slope, with a card reading Expert, 454 meters, 174 meter drop, mostly 28 degrees, and a warning that a cliff beside the line rates it harder.", "Mostly 28 degrees would be a black diamond. The cliff beside it makes this one harder.", lazy=False)}
 <h2>Why is the lift line so long?</h2>
 <p>A lift line is simple math. Divide the people waiting by how many the lift carries in an hour. If 300 people are waiting for a chair that carries 2,400 an hour, the wait is 300 &divide; 2,400 of an hour, or about seven and a half minutes.</p>
 <p>The same sum tells you when a line will never clear. If more people arrive each hour than the lift can carry, it grows until something changes. Snowline works this way. Tap a lift and you see skiers arriving per hour, skiers carried per hour, and an idea for what would help.</p>
@@ -381,7 +381,7 @@ def mini_metro() -> None:
 <tr><td data-label="">Ways to play</td><td data-label="Mini Metro">Normal, Endless, Extreme, Creative, Daily Challenge</td><td data-label="Snowline">Journey with medals, Zen with no way to fail, Daily Peak</td></tr>
 </tbody></table></div>
 <p class="note">Mini Metro details are from its App Store page on December 23, 2026. Mini Metro belongs to Dinosaur Polo Club.</p>
-<p>The biggest difference is the ground. On a subway map you can draw a line anywhere. On a mountain, skiers only go down, lifts only go up, and where you put a run decides who can ski it. A direct line down a steep face is short, but beginners can't use it.</p>
+<p>The biggest difference is the ground. A subway line can head almost any way you like. On a mountain, skiers only go down, lifts only go up, and where you put a run decides who can ski it. A direct line down a steep face is short, but beginners can't use it.</p>
 {img("sl-", "features-junction", "A busy corner of a Snowline resort: green runs crossing a forest, skiers on the snow, a gondola and chairlifts climbing beside a blue trail.", "Runs and lifts meet here, so this is where a line forms first.", lazy=False)}
 <h2>How to fix a bottleneck</h2>
 <p>This works in Snowline, and the idea is the same in any network puzzle. Look at two numbers: how many arrive each hour, and how many get through.</p>
@@ -518,7 +518,7 @@ def sitemap() -> None:
         "index.ko.html", "index.pt.html", "index.zh.html"]
     for f in files:
         assert f == "" or (ROOT / f).exists(), f
-    fresh = {"", "guides.html"} | {f for f, _ in GUIDES}
+    fresh = {"", "guides.html"} | {f for f, _ in GUIDES} | {f for f in files if f.startswith("index.")}
     urls = "".join(
         "  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n" % (SITE, f, UPDATED if f in fresh else UNCHANGED)
         for f in files)
