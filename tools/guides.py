@@ -8,31 +8,36 @@ link also carries the provider token (pt). Read pt once in App Store Connect (Ap
 Campaigns, "Generate a campaign link") and put it in PT below; run this script again and every guide link
 carries it. The same one-line change is needed in the Chairline site's tools/build.py.
 
-Every sentence here must be true of the live builds (Snowline 1.0.4, Chairline 1.2.0). The claims audit is
+Every sentence here must be true of the live builds (Snowline 1.0.5, Chairline 1.2.0). The claims audit is
 studio-ops/docs/polish/CLAIMS-AD-TEST-APPS-2026-12-11.md. Avoid: "all fourteen mountains open in Zen" (five are
-open, nine are earned in the Lodge), high-contrast trails (works from 1.0.5), riding Chairline's coaster or
-Ferris wheel, halfpipe riders, "powder days fill the steep runs".
+open, nine are earned in the Lodge), riding Chairline's coaster or Ferris wheel, halfpipe riders, "powder days fill the steep runs".
+
+Questions written with `faq()` also go into the page's FAQPage JSON-LD, so the two always say the same thing.
+Pages about other games state only what that game's own page says; Mini Metro was read on December 23, 2026.
 """
 from __future__ import annotations
 
 import html
+import json
+import re
 from pathlib import Path
 
 PT = ""  # provider token, one line: PT = "123456"
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://jakeintech.github.io/snowline-site/"
-UPDATED = "2026-12-11"
+UPDATED = "2026-12-23"  # home page and guides
+UNCHANGED = "2026-12-11"  # press, support, legal and the other languages
 
 SNOWLINE = "6834599728"
 CHAIRLINE = "6840454168"
-PAGES_SL = {  # custom product pages, read from App Store Connect 2026-12-11
+PAGES_SL = {  # approved custom product pages, read from App Store Connect 2026-12-23
     "default": None,
     "tycoon": "aa0f4690-3669-4d55-90f5-2548eb454d72",
     "skiers": "6d99a3aa-1725-462a-bd6e-257a4ca7e9ba",
     "puzzle": "83811722-57b2-4877-b52c-92951601dca7",
     "winter": "4e2cb09b-d9ac-46c1-8c58-b72fcf485718",
-    # "cozy": "35872892-d561-4151-a1d8-add0e3e3db0e"  not linked: its frame 2 says all fourteen mountains are open in Zen
+    "cozy": "35872892-d561-4151-a1d8-add0e3e3db0e",
 }
 PAGES_CL = {
     "default": None,
@@ -73,6 +78,8 @@ GUIDES = [  # file, short title for lists
     ("how-snowline-plays.html", "How Snowline plays, in six screens"),
     ("snowline-or-chairline.html", "Snowline or Chairline: which ski resort game?"),
     ("ski-resort-builder-game.html", "Ski resort builder games for iPhone and iPad"),
+    ("realistic-ski-resort-game.html", "Is there a realistic ski resort game?"),
+    ("games-like-mini-metro-skiing.html", "A game like Mini Metro, but with skiing"),
     ("games-like-skifree-snowtopia.html", "Games like SkiFree or Snowtopia on iPhone"),
     ("offline-games-ski-trip.html", "Offline games for a ski trip"),
     ("cozy-builder-games-no-ads.html", "Cozy builder games with no ads or in-app purchases"),
@@ -114,7 +121,7 @@ def head(file: str, title: str, description: str, og: str) -> str:
 <link rel="preload" href="assets/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-</head>
+{faq_ld()}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap site-head">
@@ -130,6 +137,27 @@ def head(file: str, title: str, description: str, og: str) -> str:
 </header>
 <main id="main" class="doc guide">
 """
+
+
+FAQ: list[tuple[str, str]] = []  # the questions on the page being written; faq() fills it, page() empties it
+
+
+def plain(text: str) -> str:
+    return html.unescape(re.sub(r"<[^>]+>", "", text))
+
+
+def faq_ld() -> str:
+    if not FAQ:
+        return ""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
+            for q, a in FAQ
+        ],
+    }
+    return '<script type="application/ld+json">\n%s\n</script>\n' % json.dumps(data, indent=1, ensure_ascii=False)
 
 
 def more(current: str) -> str:
@@ -162,9 +190,11 @@ FOOT = """</main>
 def page(file: str, title: str, description: str, og: str, body: str, with_more: bool = True) -> None:
     out = head(file, title, description, og) + body + (more(file) if with_more else "") + FOOT
     (ROOT / file).write_text(out, encoding="utf-8")
+    FAQ.clear()
 
 
 def faq(items: list[tuple[str, str]]) -> str:
+    FAQ.extend(items)
     return '<div class="faq">' + "".join(
         "<details><summary>%s</summary><p>%s</p></details>" % (q, a) for q, a in items
     ) + "</div>\n"
@@ -219,7 +249,7 @@ def versus() -> None:
 <h2>Snowline</h2>
 <p class="kicker">Draw it. A calm puzzle.</p>
 <p>A small, painted mountain seen from above. You draw trails and lifts with a finger and watch hundreds of tiny skiers use them. There is no money: you get trail length and building kits, and a delivery each night. Short seasons with medals, a daily mountain, and a Zen mode with no way to fail.</p>
-<p>For: people who like Mini Metro style network puzzles, cozy builders, and a game that fits a coffee or a chairlift ride.</p>
+<p>For: people who like <a href="games-like-mini-metro-skiing.html">Mini Metro style network puzzles</a>, cozy builders, and a game that fits a coffee or a chairlift ride.</p>
 <p><a href="how-snowline-plays.html">How Snowline plays</a></p>
 {cta(SNOWLINE, "puzzle", "sl-site-vs", "Snowline on the App Store")}
 </section>
@@ -262,6 +292,7 @@ def builder() -> None:
 <h2>Two kinds of ski resort game</h2>
 <p><strong>Network builders</strong> are about the shape of the resort. You lay out runs and lifts and watch traffic flow through them, like a transit puzzle on snow. Sessions are short and there is little or no money to manage.</p>
 <p><strong>Tycoons</strong> are about running the business. You buy land, build lodges and shops, set prices, hire staff and keep guests happy enough to come back. They take longer and reward planning.</p>
+<p>Within the first kind, it's fair to ask how much of the skiing is real. We wrote that up in <a href="realistic-ski-resort-game.html">Is there a realistic ski resort game?</a></p>
 <p>Most ski games on the App Store are free to download and earn money through ads or in-app purchases. If you would rather pay once and own the whole game, that narrows the list a lot.</p>
 <h2>Snowline: the network builder</h2>
 {img("sl-", "features-junction", "A Snowline resort from above: green runs through snowy forest, skiers, a gondola and chairlifts.", "Snowline on iPhone, mid-morning.", lazy=False)}
@@ -288,6 +319,95 @@ def builder() -> None:
     page("ski-resort-builder-game.html", "Ski resort builder games for iPhone and iPad",
          "Ski resort builders on the App Store come in two kinds: calm network puzzles and full tycoons. Here is how to choose, and two you can pay once for.",
          "ski-resort-builder-game", body)
+
+
+def realistic() -> None:
+    body = f"""<h1>Is there a realistic ski resort game for iPhone and iPad?</h1>
+<p class="updated">Slopes, lift lines, wind and snow, compared with the real thing</p>
+<p class="lede">It depends on what you want to be real. Snowline: Ski Resort Builder, a game for iPhone and iPad, looks like an illustration, not a photo. But its slopes, lift lines, wind and snow follow rules a skier will recognize. Here they are, next to how a real mountain works, along with what the game leaves out.</p>
+<h2>How steep is a blue run?</h2>
+<p>Ski areas talk about slope in percent: how many feet you drop for every 100 feet forward. As a rough guide in North America, greens are under 25 percent, blues run from 25 to 40, and blacks are steeper than 40. Each resort rates its runs against its own mountain, so a blue at one can feel like a black at another.</p>
+<p>Snowline uses degrees, and its limits land in the same place:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Trail</th><th>In Snowline</th><th>As a percent grade</th></tr></thead>
+<tbody>
+<tr><td data-label="Trail">Green circle</td><td data-label="In Snowline">Up to 14 degrees</td><td data-label="As a percent grade">Up to about 25%</td></tr>
+<tr><td data-label="Trail">Blue square</td><td data-label="In Snowline">14 to 22 degrees</td><td data-label="As a percent grade">About 25% to 40%</td></tr>
+<tr><td data-label="Trail">Black diamond</td><td data-label="In Snowline">22 to 30 degrees</td><td data-label="As a percent grade">About 40% to 58%</td></tr>
+<tr><td data-label="Trail">Double black diamond</td><td data-label="In Snowline">Over 30 degrees</td><td data-label="As a percent grade">Over about 58%</td></tr>
+</tbody></table></div>
+<p>The rating comes from how steep the run stays, not from its one steepest spot. A much steeper pitch, a cliff right beside it or tight hairpins can push it up a grade, and so can threading it through the trees. You can also make a steep face easier the way trail builders do: cut across it instead of straight down.</p>
+{img("sl-", "drawing-twinSaddle", "Drawing an expert trail in Snowline: a dark line down a rocky slope, with a card reading Expert, 454 metres, 174 metre drop, mostly 28 degrees, and a warning that a cliff beside the line rates it harder.", "Mostly 28 degrees would be a black diamond. The cliff beside it makes this one harder.", lazy=False)}
+<h2>Why is the lift line so long?</h2>
+<p>A lift line is simple math. Divide the people waiting by how many the lift carries in an hour. If 300 people are waiting for a chair that carries 2,400 an hour, the wait is 300 &divide; 2,400 of an hour, or about seven and a half minutes.</p>
+<p>The same sum tells you when a line will never clear. If more people arrive each hour than the lift can carry, it grows until something changes. Snowline works this way. Tap a lift and you see skiers arriving per hour, skiers carried per hour, and an idea for what would help.</p>
+{img("sl-", "queue", "A crowd of skiers at the bottom of a surface lift called Bunny Tow, with a panel showing a 37 minute queue, 26 skiers arriving an hour against a capacity of 25.", "26 arriving, 25 carried. One extra skier an hour, and the line only grows.")}
+<h2>Wind and snow</h2>
+<ul>
+<li><strong>Wind hold.</strong> Real lifts stop when wind makes them unsafe, and lifts on open ridges stop first. In Snowline, wind stops the exposed lifts and leaves sheltered ones running.</li>
+<li><strong>Storms.</strong> High open ground closes in a storm. A patrol outpost helps its area stay open, and avalanche control helps in a severe one.</li>
+<li><strong>Warm days.</strong> Low, sunny slopes lose their snow first, as they do in spring.</li>
+<li><strong>Grooming.</strong> Beginners want smooth runs, while experts go looking for powder and moguls. You can't please both on the same trail.</li>
+</ul>
+<h2>What the game leaves out</h2>
+<p>A ski day passes in about four minutes. The mountains are made up, the crowds are smaller than a real resort's, and there are no tickets, wages or prices. The cards show meters, not feet. Real wind and avalanche calls are made by trained people with far more to go on, so please don't plan a trip with it.</p>
+<h2>Who it is for, and who it is not for</h2>
+<p>It's for skiers who look up from the chair and wonder why the line is long or why that run is a blue. It's not for you if you want to ski the runs yourself, or if real means lifelike 3D. <a href="snowline-or-chairline.html">Chairline</a>, our 3D tycoon for iPhone, is closer to that, and it lets you ride down your own runs.</p>
+{cta(SNOWLINE, "skiers", "sl-site-skiers", "See Snowline on the App Store")}
+<h2>Questions</h2>
+{faq([
+    ("Can I ski the runs myself in Snowline?", "No. You draw the trails and lifts and watch other people ski them. In Chairline, from the same maker, you can ride down your own runs."),
+    ("Does Snowline use real mountains?", "No. Its fourteen mountains are invented. Six of Chairline's thirteen mountains use real Colorado terrain."),
+    ("Do the trail ratings match my home resort?", "Roughly. The steepness limits are close to the common North American guide, but every resort rates its runs against its own mountain."),
+    ("Do skiers in the game choose runs like real skiers?", "They pick runs that suit them. There are five kinds: first-timers, families, cruisers, experts and adventurers. If a run is too hard for the people on it, you'll hear about it."),
+])}"""
+    page("realistic-ski-resort-game.html", "Is there a realistic ski resort game for iPhone?",
+         "How steep a blue run is, why lift lines grow and what wind does to a chairlift, and how Snowline, a ski resort game for iPhone and iPad, handles each one.",
+         "how-snowline-plays", body)
+
+
+def mini_metro() -> None:
+    body = f"""<h1>Is there a game like Mini Metro, but with skiing?</h1>
+<p class="updated">What carries over, what doesn't, and how to fix a bottleneck</p>
+<p class="lede">Yes. Snowline: Ski Resort Builder is a puzzle game for iPhone and iPad where you draw ski trails and lifts instead of subway lines. Skiers fill up whatever you draw, lines form, and you rework the network with the few pieces you have. We make Snowline, and we have no connection with Mini Metro.</p>
+<h2>What's the same, and what isn't</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Mini Metro</th><th>Snowline</th></tr></thead>
+<tbody>
+<tr><td data-label="">You draw</td><td data-label="Mini Metro">Subway lines between stations</td><td data-label="Snowline">Trails down and lifts up</td></tr>
+<tr><td data-label="">The pressure</td><td data-label="Mini Metro">A city that keeps growing, with new stations opening</td><td data-label="Snowline">More skiers each day, and the weather</td></tr>
+<tr><td data-label="">What's limited</td><td data-label="Mini Metro">Limited resources, with upgrades to choose</td><td data-label="Snowline">Trail length, lifts and building kits, with one delivery to choose each night</td></tr>
+<tr><td data-label="">The map</td><td data-label="Mini Metro">Real-world cities, with random growth</td><td data-label="Snowline">Fourteen invented mountains, where the slope matters</td></tr>
+<tr><td data-label="">Ways to play</td><td data-label="Mini Metro">Normal, Endless, Extreme, Creative, Daily Challenge</td><td data-label="Snowline">Journey with medals, Zen with no way to fail, Daily Peak</td></tr>
+</tbody></table></div>
+<p class="note">Mini Metro details are from its App Store page on December 23, 2026. Mini Metro belongs to Dinosaur Polo Club.</p>
+<p>The biggest difference is the ground. On a subway map you can draw a line anywhere. On a mountain, skiers only go down, lifts only go up, and where you put a run decides who can ski it. A direct line down a steep face is short, but beginners can't use it.</p>
+{img("sl-", "features-junction", "A busy corner of a Snowline resort: green runs crossing a forest, skiers on the snow, a gondola and chairlifts climbing beside a blue trail.", "Runs and lifts meet here, so this is where a line forms first.", lazy=False)}
+<h2>How to fix a bottleneck</h2>
+<p>This works in Snowline, and the idea is the same in any network puzzle. Look at two numbers: how many arrive each hour, and how many get through.</p>
+<p>Say a lift carries 30 skiers an hour and 40 arrive. Ten more join the line than leave it, every hour. After three hours, 30 people are waiting, and the last one waits an hour. No amount of patience fixes that. You have four real choices:</p>
+<ol>
+<li><strong>Carry more.</strong> An upgrade doubles a chair's seats. At 60 an hour against 40, that line of 30 clears in an hour and a half.</li>
+<li><strong>Add a second way up.</strong> A new lift nearby splits the crowd. It works best if it reaches different runs, so people have a reason to choose it.</li>
+<li><strong>Send fewer people there.</strong> If three trails end at the same lift, move the end of one to a quieter lift.</li>
+<li><strong>Split by skill.</strong> Give beginners their own lift and gentle run, so they aren't in the same line as everybody else.</li>
+</ol>
+<p>Then look again, because a fix moves the crowd. A bigger lift puts more skiers on the runs below it, and those runs can get packed. Fix the longest line first, wait half a day, and see where the next one forms.</p>
+{img("sl-", "queue", "A Snowline lift line with a panel showing a 37 minute queue, 26 skiers arriving an hour and a capacity of 25.", "Tap a lift to see both numbers: 26 arriving, 25 carried.")}
+<h2>Who it is for, and who it is not for</h2>
+<p>Snowline suits people who like to look at a tangle and work out which line to move. Seasons are short, it plays offline, and you can pause any time. It's not for you if you want trains and stations, a business with money, or an endless race against the clock. For staff, prices and a village, look at <a href="snowline-or-chairline.html">Chairline</a> instead. Snowline is on the App Store only, so there's no Android version.</p>
+{cta(SNOWLINE, "puzzle", "sl-site-minimetro", "See Snowline on the App Store")}
+<h2>Questions</h2>
+{faq([
+    ("Is Snowline made by the Mini Metro team?", "No. Snowline is made by an independent developer. Mini Metro is made by Dinosaur Polo Club."),
+    ("Can you lose in Snowline?", "Yes, in a scored season. If visitors stay unhappy for too long, the resort closes. In Zen you can't fail at all."),
+    ("Is there a daily challenge?", "Yes. Daily Peak is one mountain a day, and it's the same for every player."),
+    ("Does Snowline have ads or in-app purchases?", "No. You pay once, and there are no ads, no in-app purchases and no account."),
+])}
+"""
+    page("games-like-mini-metro-skiing.html", "Is there a game like Mini Metro, but with skiing?",
+         "Yes: Snowline, where you draw ski trails and lifts instead of subway lines on iPhone and iPad. What carries over, what doesn't, and how to fix a bottleneck.",
+         "snowline-or-chairline", body)
 
 
 def skifree() -> None:
@@ -371,7 +491,7 @@ def cozy() -> None:
 <li>Plays offline. Collects no data.</li>
 <li>Separate music and effects volumes, a haptics switch, and Reduce Motion stills the snowfall.</li>
 </ul>
-{cta(SNOWLINE, "winter", "sl-site-cozy", "See Snowline on the App Store")}
+{cta(SNOWLINE, "cozy", "sl-site-cozy", "See Snowline on the App Store")}
 <p>Prefer a bigger build with a village, guests and a coaster? <a href="snowline-or-chairline.html">Chairline</a> has a Sandbox mode with unlimited money and no goal.</p>
 """
     page("cozy-builder-games-no-ads.html", "Cozy builder games with no ads or in-app purchases",
@@ -398,7 +518,10 @@ def sitemap() -> None:
         "index.ko.html", "index.pt.html", "index.zh.html"]
     for f in files:
         assert f == "" or (ROOT / f).exists(), f
-    urls = "".join("  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n" % (SITE, f, UPDATED) for f in files)
+    fresh = {"", "guides.html"} | {f for f, _ in GUIDES}
+    urls = "".join(
+        "  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n" % (SITE, f, UPDATED if f in fresh else UNCHANGED)
+        for f in files)
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls,
         encoding="utf-8")
@@ -409,7 +532,6 @@ def apply_pt() -> None:
     """With PT set, add it to every App Store link on the hand-made pages too (index pages, press, support)."""
     if not PT:
         return
-    import re
     for path in ROOT.glob("*.html"):
         text = path.read_text(encoding="utf-8")
         new = re.sub(r'(https://apps\.apple\.com/(?:[a-z]{2}/)?app/id\d+)\?(?!pt=)', r"\1?pt=%s&amp;" % PT, text)
@@ -421,6 +543,8 @@ if __name__ == "__main__":
     how_snowline()
     versus()
     builder()
+    realistic()
+    mini_metro()
     skifree()
     offline()
     cozy()
